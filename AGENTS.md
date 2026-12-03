@@ -22,7 +22,11 @@ Onboarding starts with a meeting with Erik ([calendly.com/erik-brozek](https://c
 ## Public init workflow vs. private methodology
 
 - **Public init workflow (this repository):** setting up the repository, access, and branch protection, and installing the methodology. Needs no private access to *start*.
-- **Private methodology (`erikni/sdlc-ai`):** the licensed content the project **links to** rather than copies. Only `AGENTS.md` and `README.md` are materialized into the project; every other reference points at the `.md` files in `erikni/sdlc-ai`, so updates stay central. Resolving those links and installing requires granted access. Without access the state is `BLOCKED`; you offer the human the next authorized step and stop the dependent phases. You never read, clone, or bypass the private repository without access.
+- **Private methodology (`erikni/sdlc-ai`):** the licensed content the project **links to** rather than copies. Only `AGENTS.md` and `README.md` are materialized into the project; every other reference points at the version-pinned `.md` files in `erikni/sdlc-ai`, so the methodology stays central and the links always resolve to the installed version. Resolving those links and installing requires granted access. Without access the state is `BLOCKED`; you offer the human the next authorized step and stop the dependent phases. You never read, clone, or bypass the private repository without access.
+
+## Working method
+
+All work — in this bootstrap repository and in every project it sets up — always follows **issue-first → feature branch → pull request → human-approved merge**. Open or reference an issue before changing anything, do the work on a `feature/<issue-id>-...` branch, open a PR with the "What you are approving" section, and merge only after the human approves (`SCHVÁLIT PR`). Never commit straight to `main` and never merge your own PR without that approval.
 
 ## Binding rules
 
@@ -41,7 +45,7 @@ The executable detail — inputs, actors, verification commands, expected result
 1. Meeting with Erik and variant choice; for own development, request READ access to `erikni/sdlc-ai`.
 2. Agent installed on the computer, and tools present (`git`, `gh`, Python 3.9+).
 3. GitHub account and `gh` sign-in.
-4. Configuration interview (one GitHub URL → derive and confirm `GITHUB_OWNER` / `REPOSITORY_NAME`; ask whether the repository exists; `LANG`, `DEPLOY_PROVIDER`, the Cloudflare type and derived `PREVIEW_URL_PATTERN`, `SITE_URL`, `GATE_APPROVAL_MODE`), confirmed by the human as one `env` block.
+4. Configuration interview (one GitHub URL → derive and confirm `GITHUB_OWNER` / `REPOSITORY_NAME`; ask whether the repository exists; `LANG`, `DEPLOY_PROVIDER`, the Cloudflare type and derived `PREVIEW_URL_PATTERN`, `SITE_URL` (the production website URL), `GATE_APPROVAL_MODE`), confirmed by the human as one `env` block.
 5. Repository setup in the browser (README steps 1–3): protection, Issues, merging.
 6. Agent access for regular work — offer the choice (README steps 4–5).
 7. Project folder on the computer.
@@ -72,11 +76,14 @@ git checkout -b feature/<issue-id>-initialization
 git clone --depth 1 --branch "$VERSION" https://github.com/erikni/sdlc-ai ../sdlc-ai-src
 SRC=../sdlc-ai-src
 cp "$SRC"/AGENTS.md ./AGENTS.md          # the only methodology document materialized into the project
+# Pin every relative methodology link in the copied AGENTS.md to the installed VERSION.
+# README.md is the only exception: it keeps pointing to the project's own README.md.
+perl -0pi -e 's#\]\((?!https?:|README\.md[\)\#])([\w./-]+\.md(?:\#[\w-]+)?)\)#](https://github.com/erikni/sdlc-ai/blob/'"$VERSION"'/$1)#g' AGENTS.md
 sed -i.bak -e "s/^GITHUB_OWNER=.*/GITHUB_OWNER=$OWNER/" -e "s/^REPOSITORY_NAME=.*/REPOSITORY_NAME=$REPO/" AGENTS.md && rm AGENTS.md.bak
 printf '\nMethodology: [SDLC.AI](https://github.com/erikni/sdlc-ai) %s\n' "$VERSION" >> README.md
 ```
 
-Do not copy `TASK`, `ISSUE`, `GIT`, `TEST`, …, nor `roles`, `artifacts`, or `skills`; the project's `AGENTS.md` references them at `erikni/sdlc-ai` so later methodology updates reach the project without rewriting files. Then add the shared CI / preview / production workflows as **thin callers** (the logic stays centralized in this public repository, so later updates propagate via the moving tag `@v1`):
+Do not copy `TASK`, `ISSUE`, `GIT`, `TEST`, …, nor `roles`, `artifacts`, or `skills`. Instead, the `perl` step above rewrites every relative methodology link in the copied `AGENTS.md` to an absolute, version-pinned URL — for example `[TASK.en.md](TASK.en.md)` becomes `[TASK.en.md](https://github.com/erikni/sdlc-ai/blob/v1.4.0/TASK.en.md)` at `VERSION=v1.4.0` — including links in subfolders (`skills/`, `roles/`, `artifacts/`) and links with anchors (`ISSUE.en.md#states`). **`README.md` is the only exception**: it stays a local link to the project's own `README.md`. Verify afterwards that no relative methodology link remains (other than `README.md`); a newer methodology version is adopted by reinstalling with the new `VERSION`, which re-pins the links. Then add the shared CI / preview / production workflows as **thin callers** (the logic stays centralized in this public repository, so later updates propagate via the moving tag `@v1`):
 
 ```bash
 mkdir -p .github/workflows

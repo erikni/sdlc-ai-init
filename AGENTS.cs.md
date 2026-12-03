@@ -22,7 +22,11 @@ Onboarding začíná schůzkou s Erikem ([calendly.com/erik-brozek](https://cale
 ## Veřejný init workflow vs. privátní metodika
 
 - **Veřejný init workflow (tento repozitář):** nastavení repozitáře, přístupu a ochrany větve a instalace metodiky. K *zahájení* nepotřebuje privátní přístup.
-- **Privátní metodika (`erikni/sdlc-ai`):** licencovaný obsah, na který projekt **odkazuje**, místo aby ho kopíroval. Do projektu se materializuje jen `AGENTS.md` a `README.md`; každý další odkaz míří na `.md` soubory v `erikni/sdlc-ai`, takže aktualizace zůstávají centrální. Rozlousknutí těch odkazů i instalace vyžaduje udělený přístup. Bez přístupu je stav `BLOCKED`; nabídneš člověku další oprávněný krok a zastavíš závislé fáze. Privátní repozitář nikdy nečteš, neklonuješ ani neobcházíš bez přístupu.
+- **Privátní metodika (`erikni/sdlc-ai`):** licencovaný obsah, na který projekt **odkazuje**, místo aby ho kopíroval. Do projektu se materializuje jen `AGENTS.md` a `README.md`; každý další odkaz míří na verzí připnuté `.md` soubory v `erikni/sdlc-ai`, takže metodika zůstává centrální a odkazy vždy ukazují na nainstalovanou verzi. Rozlousknutí těch odkazů i instalace vyžaduje udělený přístup. Bez přístupu je stav `BLOCKED`; nabídneš člověku další oprávněný krok a zastavíš závislé fáze. Privátní repozitář nikdy nečteš, neklonuješ ani neobcházíš bez přístupu.
+
+## Pracovní metoda
+
+Veškerá práce — v tomto bootstrap repozitáři i v každém projektu, který nastaví — vždy postupuje **issue-first → feature branch → pull request → merge schválený člověkem**. Než cokoli změníš, založ nebo odkaž issue, práci dělej na větvi `feature/<issue-id>-...`, otevři PR se sekcí „Co schvalujete“ a sluč až po schválení člověkem (`SCHVÁLIT PR`). Nikdy necommituj přímo do `main` a nikdy neslučuj vlastní PR bez tohoto schválení.
 
 ## Závazná pravidla
 
@@ -41,7 +45,7 @@ Vykonatelný detail — vstupy, kdo jedná, ověřovací příkazy, očekávané
 1. Schůzka s Erikem a výběr varianty; u vlastního vývoje žádost o READ práva na `erikni/sdlc-ai`.
 2. Agent nainstalovaný na počítači a přítomné nástroje (`git`, `gh`, Python 3.9+).
 3. Účet GitHub a přihlášení `gh`.
-4. Doptání konfigurace (jedno GitHub URL → odvodit a potvrdit `GITHUB_OWNER` / `REPOSITORY_NAME`; zeptat se, zda repozitář existuje; `LANG`, `DEPLOY_PROVIDER`, typ Cloudflare a odvozený `PREVIEW_URL_PATTERN`, `SITE_URL`, `GATE_APPROVAL_MODE`), potvrzené člověkem jako jeden `env` blok.
+4. Doptání konfigurace (jedno GitHub URL → odvodit a potvrdit `GITHUB_OWNER` / `REPOSITORY_NAME`; zeptat se, zda repozitář existuje; `LANG`, `DEPLOY_PROVIDER`, typ Cloudflare a odvozený `PREVIEW_URL_PATTERN`, `SITE_URL` (produkční adresa webu), `GATE_APPROVAL_MODE`), potvrzené člověkem jako jeden `env` blok.
 5. Nastavení repozitáře v prohlížeči (README kroky 1–3): ochrana, Issues, slučování.
 6. Přístup agenta pro běžnou práci — nabídni volbu (README kroky 4–5).
 7. Složka projektu na počítači.
@@ -72,11 +76,14 @@ git checkout -b feature/<issue-id>-initialization
 git clone --depth 1 --branch "$VERSION" https://github.com/erikni/sdlc-ai ../sdlc-ai-src
 SRC=../sdlc-ai-src
 cp "$SRC"/AGENTS.md ./AGENTS.md          # jediný dokument metodiky materializovaný do projektu
+# Připni každý relativní odkaz metodiky ve zkopírovaném AGENTS.md na nainstalovanou VERSION.
+# Jediná výjimka je README.md: ten dál ukazuje na vlastní README.md projektu.
+perl -0pi -e 's#\]\((?!https?:|README\.md[\)\#])([\w./-]+\.md(?:\#[\w-]+)?)\)#](https://github.com/erikni/sdlc-ai/blob/'"$VERSION"'/$1)#g' AGENTS.md
 sed -i.bak -e "s/^GITHUB_OWNER=.*/GITHUB_OWNER=$OWNER/" -e "s/^REPOSITORY_NAME=.*/REPOSITORY_NAME=$REPO/" AGENTS.md && rm AGENTS.md.bak
 printf '\nMethodology: [SDLC.AI](https://github.com/erikni/sdlc-ai) %s\n' "$VERSION" >> README.md
 ```
 
-Nekopíruj `TASK`, `ISSUE`, `GIT`, `TEST`, …, ani `roles`, `artifacts` či `skills`; projektové `AGENTS.md` na ně odkazuje v `erikni/sdlc-ai`, takže pozdější aktualizace metodiky se do projektu dostanou bez přepisování souborů. Pak přidej sdílené workflow CI / preview / production jako **tenké callery** (logika zůstává centralizovaná v tomto veřejném repozitáři, takže pozdější aktualizace se propíší přes pohyblivý tag `@v1`):
+Nekopíruj `TASK`, `ISSUE`, `GIT`, `TEST`, …, ani `roles`, `artifacts` či `skills`. Místo toho krok `perl` výše přepíše každý relativní odkaz metodiky ve zkopírovaném `AGENTS.md` na absolutní URL připnutou na verzi — například `[TASK.en.md](TASK.en.md)` se při `VERSION=v1.4.0` změní na `[TASK.en.md](https://github.com/erikni/sdlc-ai/blob/v1.4.0/TASK.en.md)` — včetně odkazů v podsložkách (`skills/`, `roles/`, `artifacts/`) a odkazů s kotvou (`ISSUE.en.md#states`). **Jediná výjimka je `README.md`**: ten zůstává lokálním odkazem na vlastní `README.md` projektu. Poté ověř, že nezůstal žádný relativní odkaz metodiky (kromě `README.md`); novější verzi metodiky přijmeš reinstalací s novou `VERSION`, která odkazy znovu připne. Pak přidej sdílené workflow CI / preview / production jako **tenké callery** (logika zůstává centralizovaná v tomto veřejném repozitáři, takže pozdější aktualizace se propíší přes pohyblivý tag `@v1`):
 
 ```bash
 mkdir -p .github/workflows
