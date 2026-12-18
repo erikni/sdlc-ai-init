@@ -107,3 +107,5 @@ Založ PR a požádej o schválení sekcí **„Co schvalujete"** (odkaz na PR, 
 ## Sdílené workflow
 
 Tento repozitář publikuje reusable workflow v `.github/workflows/` (`ci.yml`, `preview.yml`, `production.yml`, každé `on: workflow_call`). Projekty je volají z tenkých callerů v `templates/project-workflows/` přes `uses: erikni/sdlc-ai-init/.github/workflows/<name>.yml@v1`. Callery nesou jen proměnné a jména secrets; secrets nikdy nevkládej natvrdo. Prázdný `DEPLOY_PROVIDER` dělá z preview i production platný no-op (`N/A`); CI přesto běží. Po mergi, který nasazuje, počkej na dokončení běhu — nejvýš 5 minut — pak ověř preview / `SITE_URL`; pokud neskončí nebo selže, nahlas `BLOCKED`.
+
+U webového projektu vygeneruj jeho buildovatelný základ přes [skills/WEB-INIT.md](skills/WEB-INIT.cs.md) (`npm run build` → `dist/`, dočasná landing page a `wrangler.json` pro Cloudflare s odděleným preview prostředím, které nikdy nezasáhne produkční doménu). Callery preview/production předají odpovídající `wrangler_command` (`deploy --env preview` / `deploy` pro Workers, `pages deploy dist` pro Pages). Lešení je nedestruktivní, takže soubory existujícího projektu nepřepíše.

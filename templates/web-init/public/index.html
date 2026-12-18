@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>__DOMAIN__</title>
+  <meta name="description" content="__DOMAIN__ — __TAGLINE__">
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      padding: 2rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      text-align: center;
+      line-height: 1.5;
+      background: #ffffff;
+      color: #1a1a1a;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0d1117; color: #e6edf3; }
+    }
+    main { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+    h1 { font-size: clamp(1.75rem, 6vw, 3rem); margin: 0; word-break: break-word; }
+    p { margin: 0; font-size: clamp(1rem, 3vw, 1.25rem); opacity: 0.85; }
+    .badge img { height: 32px; width: auto; display: block; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>__DOMAIN__</h1>
+    <p>__TAGLINE__</p>
+    <p class="badge">
+      <a href="https://sdlcai.dev/" target="_blank" rel="noopener noreferrer" aria-label="SDLC AI – __ARIA__">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://sdlcai.dev/badges/sdlc-ai-build-c-dark.svg">
+          <img src="https://sdlcai.dev/badges/sdlc-ai-build-c.svg" alt="Built with SDLC AI">
+        </picture>
+      </a>
+    </p>
+  </main>
+</body>
+</html>

@@ -12,6 +12,10 @@ jobs:
     with:
       deploy_provider: ""        # cloudflare | DOCKER | '' (empty = N/A)
       site_url: ""               # empty = production_verify is N/A
+      # Cloudflare production command:
+      #   Workers Static Assets: "deploy"
+      #   Pages:                 "pages deploy dist"
+      wrangler_command: "deploy"
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -11,6 +11,10 @@ jobs:
     with:
       deploy_provider: ""        # cloudflare | DOCKER | '' (empty = N/A)
       preview_url_pattern: ""
+      # Cloudflare preview command (never the production domain):
+      #   Workers Static Assets: "deploy --env preview"
+      #   Pages:                 "pages deploy dist"
+      wrangler_command: "deploy --env preview"
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
